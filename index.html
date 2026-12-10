@@ -56,6 +56,7 @@
 </script>
 
     <meta charset="UTF-8">
+<meta name="referrer" content="no-referrer"><!-- R211 -->
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#ffffff">
     <meta name="color-scheme" content="light dark">
@@ -4923,6 +4924,20 @@ window.onload = function() {
                 if (j9 >= 0 && isWord(tokens[j9])) { const nn9 = (DB.exactPl.get(normKey(tokens[j9])) || []).filter(x => x && x.wordClass === "noun" && x.c === "nominative" && x.num === "plural");
                     if (nn9.length && nn9.every(x => x.gender === "masculine")) rec = Object.assign({}, rec, { slo: rec.slo.replace(/ly$/, "li") }); }
             }
+            /* R215 */ { const isAdj5 = rec && rec.wordClass === "adjective" && typeof rec.slo === "string" && /[^ ][yao]$/.test(rec.slo) && rec.slo.indexOf(" ") < 0 && (!rec.c || rec.c === "nominative") && rec.num !== "plural";
+                const isPst5 = rec && rec.wordClass === "verb" && typeof rec.slo === "string" && /l[ъao]$/.test(rec.slo) && rec.slo.indexOf(" ") < 0 && /(ł|ła|ło)$/.test(low);
+                if (isAdj5 || isPst5) {
+                    const COP215 = new Set(["jest", "był", "była", "było", "będzie", "bywa"]), SK215 = new Set(["bardzo", "nie", "zbyt", "tak", "już", "zawsze", "też", "dość", "całkiem", "naprawdę"]);
+                    const cur5 = isAdj5 ? ({ y: "masculine", a: "feminine", o: "neuter" })[rec.slo.slice(-1)] : ({ "ъ": "masculine", a: "feminine", o: "neuter" })[rec.slo.slice(-1)];
+                    let j5 = i - 1, n5 = 0, cop5 = !isAdj5, c5 = [], t5g = null;
+                    while (j5 >= 0 && n5 < 7) { const t5 = tokens[j5]; j5--; if (isSpace(t5)) continue; if (!isWord(t5)) break; const w5 = normKey(t5); n5++;
+                        if (!cop5) { if (COP215.has(w5)) { cop5 = true; continue; } if (SK215.has(w5)) continue; break; }
+                        const nn5 = (DB.exactPl.get(w5) || []).filter(x => x && x.wordClass === "noun" && x.c === "nominative" && x.num === "singular");
+                        if (nn5.length) { nn5.sort((a, b) => (b.prio || 0) - (a.prio || 0)); c5.push(nn5[0].gender); if (!t5g && (nn5[0].prio || 0) >= 4000) t5g = nn5[0].gender; }   // rodzaj pewny tylko z wpisów twórcy
+                        else if (isPst5 && !c5.length && !SK215.has(w5)) break; }   // czas przeszły: podmiot tuż przed czasownikiem
+                    if (cop5 && t5g && cur5 && c5.indexOf(cur5) < 0) { const g5 = t5g, e5 = isAdj5 ? ({ masculine: "y", feminine: "a", neuter: "o" })[g5] : ({ masculine: "ъ", feminine: "a", neuter: "o" })[g5];
+                        if (e5) rec = Object.assign({}, rec, { slo: rec.slo.slice(0, -1) + e5, gender: g5 }); }
+                } }
             /* R182 */ if (rec && (low === "musi" || low === "muszą") && typeof rec.slo === "string" && /^dulžьn[yi] /.test(rec.slo)) {
                 const _sg182 = low === "musi";
                 const _g182 = (() => {
@@ -5290,7 +5305,7 @@ window.onload = function() {
   window.slovoSpeakPrep = { lv: toLatvian, lt: toLithuanian };
   function toPolish(t, raw) {
     t = raw ? String(t || "") : pslPrep(t, false);
-    return t.replace(/š/g, "sz").replace(/Š/g, "Sz").replace(/ž/g, "ż").replace(/Ž/g, "Ż").replace(/č/g, "cz").replace(/Č/g, "Cz")
+    return t.replace(/v/g, "w").replace(/V/g, "W")/* R214 */.replace(/š/g, "sz").replace(/Š/g, "Sz").replace(/ž/g, "ż").replace(/Ž/g, "Ż").replace(/č/g, "cz").replace(/Č/g, "Cz")
             .replace(/ā/g, "aa").replace(/Ā/g, "Aa").replace(/ō/g, "oo").replace(/Ō/g, "Oo")/* R177 */.replace(/ū/g, "uu").replace(/Ū/g, "Uu").replace(/ē/g, "ee").replace(/Ē/g, "Ee");   /* R172: długie samogłoski słyszalne także w głosie polskim */
   }
   // GŁOS (2026-10-22, twórca: „przyjemniejszy, męski, bardziej ludzki"): spośród głosów w przeglądarce wybieramy
@@ -5351,7 +5366,7 @@ window.onload = function() {
     queue = chunks(text, 180);
     var started = false, failed = false;
     var fail = function () { if (failed) return; failed = true; if (fb && !started) { queue = []; if (audio) { try { audio.pause(); } catch (e) {} audio = null; } fb(); } else stop(); };
-    if (fb) setTimeout(function () { if (!started && !failed && speakingBtn) fail(); }, 2500);
+    if (fb) setTimeout(function () { if (!started && !failed && speakingBtn) fail(); }, 4000);   /* R211 */
     (function next() {
       if (!queue.length) { stop(); return; }
       var c = queue.shift();
@@ -5372,7 +5387,14 @@ window.onload = function() {
     /* R187 */ if (lang === "sle" && !window.__slovoNoLv) {   // wariant pierwotny: głos łotewski, potem litewski
       var lv = voiceFor("lv"); if (lv) return speakLocal(toLatvian(text), lv);
       var lt = voiceFor("lt"); if (lt) return speakLocal(toLithuanian(text), lt);
-      if (navigator.onLine !== false) return speakGoogle(toLatvian(text), "lv", function () { window.__slovoNoLv = true; try { window.slovoSpeak(which, btn); } finally { window.__slovoNoLv = false; } });
+      /* R211 */ if (navigator.onLine !== false) return speakGoogle(toLatvian(text), "lv", function () { window.__slovoNoLv = true; speakingBtn = null; try { window.slovoSpeak(which, btn); } finally { window.__slovoNoLv = false; } });
+    }
+    /* R214 */ if (lang === "slo") {                        // tradycyjny: głos polski (ą, ę, ś, ź, ć, ń), potem czeski
+      var p214 = voiceFor("pl");
+      if (p214) return speakLocal(toPolish(text, false), p214);
+      if (navigator.onLine !== false) return speakGoogle(toPolish(text, false), "pl", function () { var c214 = voiceFor("cs"); if (c214) speakLocal(toCzech(text, false), c214); else speakGoogle(toCzech(text, false), "cs"); });
+      var c215 = voiceFor("cs"); if (c215) return speakLocal(toCzech(text, false), c215);
+      return stop();
     }
     if (lang === "slo" || lang === "sle") {                 // słowiański (obie odmiany)
       var cs = voiceFor("cs"), raw9 = lang === "sle";
@@ -5389,7 +5411,7 @@ window.onload = function() {
   // lista „Głos": głosy dla języka tłumaczenia (norma → czeskie, potem polskie), najlepszy (neuronowy męski) na górze
   function voiceLang() { var t = langOf("out");
     /* R187 */ if (t === "sle") return window.slovoVoiceList("lv").length ? "lv" : (window.slovoVoiceList("lt").length ? "lt" : "cs");
-    return t === "slo" ? "cs" : t; }
+    return t === "slo" ? "pl" /* R214 */ : t; }
   function fillVoices() {
     var sel = document.getElementById("slovoVoice");
     if (!sel) return;
@@ -5938,6 +5960,40 @@ window.onload = function() {
     }
     renderLangBar();
   }
+  /* R211 */ (function () { var LG = { slo: "cs", sle: "lt" }, upd = function () { try { var i = document.getElementById("userInput"); if (!i || !srcSel) return; var c = srcSel.value || "pl"; i.setAttribute("lang", srcAuto ? "" : (LG[c] || c)); } catch (e) {} };
+    try { if (srcSel) srcSel.addEventListener("change", upd); setTimeout(upd, 500); } catch (e) {} })();
+  /* R212 */ (function () { var tries212 = 0, init212 = function () { try {
+    var srcSel = document.getElementById("srcLang");
+    var SETS = { sle: ["ā", "ē", "ū", "š", "ž", "č", "ś", "ź"], slo: ["ь", "ъ", "ě", "ǫ", "ę", "š", "ž", "č", "'"] };
+    var inp = document.getElementById("userInput"), blk = document.getElementById("inputBlock"); if (!inp || !blk || !srcSel || !blk.querySelector(".gt-bar")) { if (++tries212 < 40) setTimeout(init212, 250); return; }
+    var st = document.createElement("style");
+    st.textContent = "#slovoKeys{display:flex;flex-wrap:wrap;gap:4px;padding:6px 12px 2px;}#slovoKeys[hidden]{display:none;}" +
+      "#slovoKeys button{flex:1 1 0;min-width:28px;max-width:48px;height:40px;padding:0;border-radius:10px;border:1px solid rgba(128,128,128,.45);background:transparent;color:inherit;font:inherit;font-size:20px;line-height:1;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;}" +
+      "#slovoKeys button:active{background:rgba(128,128,128,.25);}#slovoKeys button.slovo-shift.on{background:rgba(128,128,128,.35);}";
+    document.head.appendChild(st);
+    var bar = document.createElement("div"); bar.id = "slovoKeys"; bar.hidden = true; bar.setAttribute("role", "group"); bar.setAttribute("aria-label", "Litery specjalne");
+    var anchor = blk.querySelector(".gt-bar"); if (anchor) blk.insertBefore(bar, anchor); else blk.appendChild(bar);
+    var upper = false;
+    var put = function (ch) { var s = inp.selectionStart, e = inp.selectionEnd, v = inp.value;
+      if (typeof s !== "number") { s = e = v.length; }
+      if (upper) ch = ch.toUpperCase();
+      inp.value = v.slice(0, s) + ch + v.slice(e); var p = s + ch.length;
+      try { inp.focus({ preventScroll: true }); inp.setSelectionRange(p, p); } catch (z) { try { inp.focus(); } catch (y) {} }
+      inp.dispatchEvent(new Event("input", { bubbles: true }));
+      if (upper) { upper = false; draw(); } };
+    var cur = null;
+    var draw = function () { var c = srcSel.value, set = SETS[c] || null; cur = c;
+      bar.innerHTML = ""; if (!set) { bar.hidden = true; return; } bar.hidden = false;
+      var sh = document.createElement("button"); sh.type = "button"; sh.className = "slovo-shift" + (upper ? " on" : ""); sh.textContent = "⇧"; sh.title = "Wielka litera"; sh.setAttribute("aria-label", "Wielka litera");
+      sh.addEventListener("mousedown", function (ev) { ev.preventDefault(); }); sh.addEventListener("click", function () { upper = !upper; draw(); });
+      bar.appendChild(sh);
+      set.forEach(function (ch) { var b = document.createElement("button"); b.type = "button"; b.textContent = upper ? ch.toUpperCase() : ch; b.setAttribute("aria-label", "Wstaw " + ch);
+        b.addEventListener("mousedown", function (ev) { ev.preventDefault(); });   // pole nie traci kursora, klawiatura telefonu zostaje
+        b.addEventListener("click", function () { put(ch); }); bar.appendChild(b); }); };
+    srcSel.addEventListener("change", function () { setTimeout(draw, 0); });
+    setInterval(function () { var c = srcSel.value; if (c !== cur) draw(); }, 600);   // zmiana języka zakładką albo zamianą stron
+    setTimeout(draw, 400);
+  } catch (e) {} }; if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init212); else setTimeout(init212, 0); })();
   window.slovoGetLangs = function () { return { src: srcSel ? srcSel.value : "pl", tgt: tgtSel ? tgtSel.value : "slo", auto: srcAuto }; };
 
   var panelSide = null, kbIndex = -1;
@@ -8218,6 +8274,78 @@ window.onload = function() {
     ["przyjaciel", "drugъ", MA103], ["przyjaźń", "družьba", F],   /* R117 */
     /* R139 */ ["wół", "volъ", MA103], ["wierzch", "virhъ", M],
     /* R141 */ ["płaski", "plosky", ADJ], ["płasko", "plosko", "adverb"],
+    /* R215 */ ["cel", "sadьno", "noun - jimenьnik | nominative | singular | neuter"],
+    ["cel", "sadьno", "noun - jimenьnik | accusative | singular | neuter"],
+    ["celu", "sadьna", "noun - jimenьnik | genitive | singular | neuter"],
+    ["celu", "sadьně", "noun - jimenьnik | locative | singular | neuter"],
+    ["celowi", "sadьnu", "noun - jimenьnik | dative | singular | neuter"],
+    ["celem", "sadьnomь", "noun - jimenьnik | instrumental | singular | neuter"],
+    ["cele", "sadьna", "noun - jimenьnik | nominative | plural | neuter"],
+    ["cele", "sadьna", "noun - jimenьnik | accusative | plural | neuter"],
+    ["celów", "sadьnъ", "noun - jimenьnik | genitive | plural | neuter"],
+    ["celom", "sadьnomъ", "noun - jimenьnik | dative | plural | neuter"],
+    ["celami", "sadьny", "noun - jimenьnik | instrumental | plural | neuter"],
+    ["celach", "sadьněhъ", "noun - jimenьnik | locative | plural | neuter"],
+    ["target", "sadьno", "noun - jimenьnik | nominative | singular | neuter"],
+    ["target", "sadьno", "noun - jimenьnik | accusative | singular | neuter"],
+    ["targetu", "sadьna", "noun - jimenьnik | genitive | singular | neuter"],
+    ["targetowi", "sadьnu", "noun - jimenьnik | dative | singular | neuter"],
+    ["targetem", "sadьnomь", "noun - jimenьnik | instrumental | singular | neuter"],
+    ["targecie", "sadьně", "noun - jimenьnik | locative | singular | neuter"],
+    ["targety", "sadьna", "noun - jimenьnik | nominative | plural | neuter"],
+    ["targety", "sadьna", "noun - jimenьnik | accusative | plural | neuter"],
+    ["targetów", "sadьnъ", "noun - jimenьnik | genitive | plural | neuter"],
+    ["targetom", "sadьnomъ", "noun - jimenьnik | dative | plural | neuter"],
+    ["targetami", "sadьny", "noun - jimenьnik | instrumental | plural | neuter"],
+    ["targetach", "sadьněhъ", "noun - jimenьnik | locative | plural | neuter"],
+    ["sedno", "sadьno", "noun - jimenьnik | nominative | singular | neuter"],
+    ["sedno", "sadьno", "noun - jimenьnik | accusative | singular | neuter"],
+    ["sedna", "sadьna", "noun - jimenьnik | genitive | singular | neuter"],
+    ["sednu", "sadьnu", "noun - jimenьnik | dative | singular | neuter"],
+    ["sednem", "sadьnomь", "noun - jimenьnik | instrumental | singular | neuter"],
+    ["sednie", "sadьně", "noun - jimenьnik | locative | singular | neuter"],
+    ["sedna", "sadьna", "noun - jimenьnik | nominative | plural | neuter"],
+    ["sedna", "sadьna", "noun - jimenьnik | accusative | plural | neuter"],
+    ["seden", "sadьnъ", "noun - jimenьnik | genitive | plural | neuter"],
+    ["sednom", "sadьnomъ", "noun - jimenьnik | dative | plural | neuter"],
+    ["sednami", "sadьny", "noun - jimenьnik | instrumental | plural | neuter"],
+    ["sednach", "sadьněhъ", "noun - jimenьnik | locative | plural | neuter"],
+    ["plan", "naměrъ", "noun - jimenьnik | nominative | singular | masculine"],
+    ["plan", "naměrъ", "noun - jimenьnik | accusative | singular | masculine"],
+    ["planu", "naměra", "noun - jimenьnik | genitive | singular | masculine"],
+    ["planowi", "naměru", "noun - jimenьnik | dative | singular | masculine"],
+    ["planem", "naměromь", "noun - jimenьnik | instrumental | singular | masculine"],
+    ["planie", "naměrě", "noun - jimenьnik | locative | singular | masculine"],
+    ["plany", "naměri", "noun - jimenьnik | nominative | plural | masculine"],
+    ["plany", "naměry", "noun - jimenьnik | accusative | plural | masculine"],
+    ["planów", "naměrъ", "noun - jimenьnik | genitive | plural | masculine"],
+    ["planom", "naměromъ", "noun - jimenьnik | dative | plural | masculine"],
+    ["planami", "naměry", "noun - jimenьnik | instrumental | plural | masculine"],
+    ["planach", "naměrěhъ", "noun - jimenьnik | locative | plural | masculine"],
+    ["zamiar", "zaměrъ", "noun - jimenьnik | nominative | singular | masculine"],
+    ["zamiar", "zaměrъ", "noun - jimenьnik | accusative | singular | masculine"],
+    ["zamiaru", "zaměra", "noun - jimenьnik | genitive | singular | masculine"],
+    ["zamiarowi", "zaměru", "noun - jimenьnik | dative | singular | masculine"],
+    ["zamiarem", "zaměromь", "noun - jimenьnik | instrumental | singular | masculine"],
+    ["zamiarze", "zaměrě", "noun - jimenьnik | locative | singular | masculine"],
+    ["zamiary", "zaměri", "noun - jimenьnik | nominative | plural | masculine"],
+    ["zamiary", "zaměry", "noun - jimenьnik | accusative | plural | masculine"],
+    ["zamiarów", "zaměrъ", "noun - jimenьnik | genitive | plural | masculine"],
+    ["zamiarom", "zaměromъ", "noun - jimenьnik | dative | plural | masculine"],
+    ["zamiarami", "zaměry", "noun - jimenьnik | instrumental | plural | masculine"],
+    ["zamiarach", "zaměrěhъ", "noun - jimenьnik | locative | plural | masculine"],
+    ["namiar", "naměrъ", "noun - jimenьnik | nominative | singular | masculine"],
+    ["namiar", "naměrъ", "noun - jimenьnik | accusative | singular | masculine"],
+    ["namiaru", "naměra", "noun - jimenьnik | genitive | singular | masculine"],
+    ["namiarowi", "naměru", "noun - jimenьnik | dative | singular | masculine"],
+    ["namiarem", "naměromь", "noun - jimenьnik | instrumental | singular | masculine"],
+    ["namiarze", "naměrě", "noun - jimenьnik | locative | singular | masculine"],
+    ["namiary", "naměri", "noun - jimenьnik | nominative | plural | masculine"],
+    ["namiary", "naměry", "noun - jimenьnik | accusative | plural | masculine"],
+    ["namiarów", "naměrъ", "noun - jimenьnik | genitive | plural | masculine"],
+    ["namiarom", "naměromъ", "noun - jimenьnik | dative | plural | masculine"],
+    ["namiarami", "naměry", "noun - jimenьnik | instrumental | plural | masculine"],
+    ["namiarach", "naměrěhъ", "noun - jimenьnik | locative | plural | masculine"],
     /* R200 */ ["brzemię", "bermę", "noun - jimenьnik | nominative | singular | neuter"],
     ["brzemię", "bermę", "noun - jimenьnik | accusative | singular | neuter"],
     ["brzemienia", "bermene", "noun - jimenьnik | genitive | singular | neuter"],
@@ -8450,9 +8578,7 @@ window.onload = function() {
     ["zobaczywszy", "uviděvъši", "adverb"],
     ["rzekłszy", "rekъši", "adverb"],
     ["usłyszawszy", "uslyšavъši", "adverb"],
-    ["kiedy", "kъgda", "adverb"],
-    ["gdy", "kъgda", "adverb"],
-    /* R196 */ ["kałuża", "kaluga", F],
+        /* R196 */ ["kałuża", "kaluga", F],
     ["kaługa", "kaluga", F],
     ["kaluga", "kaluga", F],
     ["kałuży", "kalugy", "noun - jimenьnik | genitive | singular | feminine"],
@@ -10770,7 +10896,7 @@ window.onload = function() {
     /* R146 */ try { if (DB && DB.slo2pl) DB.slo2pl.set("zemja", { pl: "ziemia", prio: 9999 }); } catch (e) {}
     /* R200 */ try { [["bermę", "brzemię"], ["bermene", "brzemienia"], ["bermeni", "brzemieniu"], ["bermenьmь", "brzemieniem"], ["bermena", "brzemiona"], ["bermenъ", "brzemion"], ["bermenьmъ", "brzemionom"], ["bermeny", "brzemionami"], ["bermenьhъ", "brzemionach"], ["jьmę", "imię"], ["jimę", "imię"], ["jьmene", "imienia"], ["jimene", "imienia"], ["jьmeni", "imieniu"], ["jimeni", "imieniu"], ["jьmenьmь", "imieniem"], ["jimenьmь", "imieniem"], ["jьmena", "imiona"], ["jimena", "imiona"], ["jьmenъ", "imion"], ["jimenъ", "imion"], ["jьmenьmъ", "imionom"], ["jimenьmъ", "imionom"], ["jьmeny", "imionami"], ["jimeny", "imionami"], ["jьmenьhъ", "imionach"], ["jimenьhъ", "imionach"], ["sěmę", "siemię"], ["sěmene", "siemienia"], ["sěmeni", "siemieniu"], ["sěmenьmь", "siemieniem"], ["sěmena", "siemiona"], ["sěmenъ", "siemion"], ["sěmenьmъ", "siemionom"], ["sěmeny", "siemionami"], ["sěmenьhъ", "siemionach"], ["plemę", "plemię"], ["plemene", "plemienia"], ["plemeni", "plemieniu"], ["plemenьmь", "plemieniem"], ["plemena", "plemiona"], ["plemenъ", "plemion"], ["plemenьmъ", "plemionom"], ["plemeny", "plemionami"], ["plemenьhъ", "plemionach"], ["ormę", "ramię"], ["ormene", "ramienia"], ["ormeni", "ramieniu"], ["ormenьmь", "ramieniem"], ["ormena", "ramiona"], ["ormenъ", "ramion"], ["ormenьmъ", "ramionom"], ["ormeny", "ramionami"], ["ormenьhъ", "ramionach"], ["stremę", "strzemię"], ["stremene", "strzemienia"], ["stremeni", "strzemieniu"], ["stremenьmь", "strzemieniem"], ["stremena", "strzemiona"], ["stremenъ", "strzemion"], ["stremenьmъ", "strzemionom"], ["stremeny", "strzemionami"], ["stremenьhъ", "strzemionach"], ["vermę", "wrzemię"], ["vermene", "wrzemienia"], ["vermeni", "wrzemieniu"], ["vermenьmь", "wrzemieniem"], ["vermena", "wrzemiona"], ["vermenъ", "wrzemion"], ["vermenьmъ", "wrzemionom"], ["vermeny", "wrzemionami"], ["vermenьhъ", "wrzemionach"], ["znamę", "znamię"], ["znamene", "znamienia"], ["znameni", "znamieniu"], ["znamenьmь", "znamieniem"], ["znamena", "znamiona"], ["znamenъ", "znamion"], ["znamenьmъ", "znamionom"], ["znameny", "znamionami"], ["znamenьhъ", "znamionach"], ["vymę", "wymię"], ["vymene", "wymienia"], ["vymeni", "wymieniu"], ["vymenьmь", "wymieniem"], ["vymena", "wymiona"], ["vymenъ", "wymion"], ["vymenьmъ", "wymionom"], ["vymeny", "wymionami"], ["vymenьhъ", "wymionach"], ["těmę", "ciemię"], ["těmene", "ciemienia"], ["těmeni", "ciemieniu"], ["těmenьmь", "ciemieniem"], ["těmena", "ciemiona"], ["těmenъ", "ciemion"], ["těmenьmъ", "ciemionom"], ["těmeny", "ciemionami"], ["těmenьhъ", "ciemionach"]].forEach(function (p) { DB.slo2pl.set(p[0], { pl: p[1], prio: 9999 }); }); } catch (e) {}
     /* R208 */ try { var M208 = window.SLOVO_NORMA_MAPS; if (M208 && M208.inv) { M208.inv["nejki"] = "ničьto"; M208.inv["nej"] = "ni"; } } catch (e) {}
-    /* R207 */ try { var FX207 = { "nikt": ["nikto", "nikъto"], "nigdy": ["nikogoda", "nikъgda"] }, k207;
+    /* R207 */ try { var FX207 = { "nikt": ["nikto", "nikъto"] }, k207;
       for (k207 in FX207) { (DB.exactPl.get(k207) || []).forEach(function (r) { if (r && r.slo === FX207[k207][0]) r.slo = FX207[k207][1]; }); DB.slo2pl.set(FX207[k207][1], { pl: k207, prio: 9999 }); }
       var N207 = window.SLOVO_NORMA_MAPS; if (N207 && N207.form && N207.inv) { N207.form["nikъto"] = "nikus"; N207.form["nikuto"] = "nikus"; N207.inv["nikus"] = "nikъto"; N207.form["nikъgda"] = "nikoda"; N207.form["nikugda"] = "nikoda"; N207.inv["nikoda"] = "nikъgda"; } } catch (e) {}
     /* R207 */ try { var M207 = window.SLOVO_NORMA_MAPS; if (M207 && M207.inv) { M207.inv["niki"] = "ničьto"; M207.inv["nikito"] = "ničьto"; } } catch (e) {}
@@ -10783,6 +10909,27 @@ window.onload = function() {
       var M201 = window.SLOVO_NORMA_MAPS; if (M201 && M201.form && M201.cell && M201.inv) { var F201 = {"gospodь": "gostipotis", "gospodi": "gostipotej", "gospodьje": "gostipotijes", "gospodьmъ": "gostipotimus", "gospodim": "gostipotimus", "gospodьmi": "gostipotimis", "gospodьmь": "gostipotimi", "gospodьhъ": "gostipotišu", "gospodih": "gostipotišu", "gospodьji": "gostipotiji"}, C201 = {"gospodi|singular|genitive": "gostipotejs", "gospodi|singular|dative": "gostipoti", "gospodь|singular|accusative": "gostipotin", "gospodi|plural|accusative": "gostipotins"}, I201 = {"gostipotis": "gospodь", "gostipotej": "gospodi", "gostipotejs": "gospodi", "gostipoti": "gospodi", "gostipotin": "gospodь", "gostipotins": "gospodi", "gostipotimi": "gospodьmь", "gostipotijes": "gospodьje", "gostipotiji": "gospodьji", "gostipotimus": "gospodьmъ", "gostipotimis": "gospodьmi", "gostipotišu": "gospodьhъ"}, k201;
       for (k201 in F201) M201.form[k201] = F201[k201]; for (k201 in C201) M201.cell[k201] = C201[k201]; for (k201 in I201) M201.inv[k201] = I201[k201]; } } catch (e) {}
     /* R200 */ try { var M200 = window.SLOVO_NORMA_MAPS; if (M200 && M200.form && M200.inv) { M200.form["bermę"] = "bermin"; M200.form["vermę"] = "vertmin"; M200.inv["bermin"] = "bermę"; M200.inv["vertmin"] = "vermę"; M200.inv["bermen"] = "bermę"; } } catch (e) {}
+    /* R216 */ try {   // czasowniki z bazy: zamierz- → zaměr-, namierz- zostaje przy naměr-; tłumaczenie wstecz rozdzielone
+      DB.exactPl.forEach(function (arr, k) { var za = /^zamierz/.test(k), na = /^namierz/.test(k); if (!za && !na) return;
+        for (var i = 0; i < arr.length; i++) { var r = arr[i]; if (!r || typeof r.slo !== "string") continue;
+          if (za && /^naměr/.test(r.slo)) r.slo = "za" + r.slo.slice(2);
+          if (/^(za|na)měr/.test(r.slo) && r.slo.indexOf(" ") < 0) DB.slo2pl.set(r.slo, { pl: k, prio: 9990 }); } });
+      [["zaměr'ati", "zamierzać"], ["zaměriti", "zamierzyć"], ["naměr'ati", "namierzać"], ["naměriti", "namierzyć"]].forEach(function (p) { DB.slo2pl.set(p[0], { pl: p[1], prio: 9999 }); });
+      [DB.adjForms, DB.adjFold].forEach(function (m) { if (m && m.forEach) m.forEach(function (v, k) { if (/^zamierz/.test(k) && v && typeof v.slo === "string" && /^naměr/.test(v.slo)) v.slo = "za" + v.slo.slice(2); }); });
+      if (DB.sloGender && DB.sloGender.set) { DB.sloGender.set("naměrъ", "masculine"); DB.sloGender.set("zaměrъ", "masculine"); DB.sloGender.set("sadьno", "neuter");
+        ["zaměr'ati", "zaměriti", "zaměr'eny"].forEach(function (x) { DB.sloGender.set(x, "masculine"); }); DB.sloGender.set("zaměr'eno", "neuter"); }
+      var M216 = window.SLOVO_NORMA_MAPS; if (M216 && M216.form && M216.cell && M216.inv) { var k216, NOUN216 = /^naměr(y|am|ami|ah|a|u|ě|o|ǫ|ojǫ)?$/;
+        for (k216 in M216.form) if (/^naměr/.test(k216) && !NOUN216.test(k216) && /^na/.test(M216.form[k216]) && !M216.form["za" + k216.slice(2)]) M216.form["za" + k216.slice(2)] = "za" + M216.form[k216].slice(2);
+        for (k216 in M216.cell) if (/^naměr/.test(k216) && !NOUN216.test(k216.split("|")[0]) && /^na/.test(M216.cell[k216]) && !M216.cell["za" + k216.slice(2)]) M216.cell["za" + k216.slice(2)] = "za" + M216.cell[k216].slice(2);
+        for (k216 in M216.inv) if (/^na/.test(k216) && /^naměr/.test(M216.inv[k216]) && !NOUN216.test(M216.inv[k216]) && !M216.inv["za" + k216.slice(2)]) M216.inv["za" + k216.slice(2)] = "za" + M216.inv[k216].slice(2);
+        M216.cell["naměry|plural|accusative"] = "namēruns"; M216.cell["zaměry|plural|accusative"] = "zamēruns"; M216.inv["namēruns"] = "naměry"; M216.inv["zamēruns"] = "zaměry"; M216.inv["namejruns"] = "naměry"; M216.inv["zamejruns"] = "zaměry";
+        M216.inv["namejron"] = "naměrъ"; M216.inv["zamejron"] = "zaměrъ"; M216.inv["namērun"] = "naměrъ"; M216.inv["zamērun"] = "zaměrъ"; }
+    } catch (e) {}
+    /* R215 */ try { ["cel", "celach", "celami", "cele", "celem", "celom", "celowi", "celu", "celów", "namiar", "namiarach", "namiarami", "namiarem", "namiarom", "namiarowi", "namiaru", "namiary", "namiarze", "namiarów", "plan", "planach", "planami", "planem", "planie", "planom", "planowi", "planu", "plany", "planów", "seden", "sedna", "sednach", "sednami", "sednem", "sednie", "sedno", "sednom", "sednu", "targecie", "target", "targetach", "targetami", "targetem", "targetom", "targetowi", "targetu", "targety", "targetów", "zamiar", "zamiarach", "zamiarami", "zamiarem", "zamiarom", "zamiarowi", "zamiaru", "zamiary", "zamiarze", "zamiarów"].forEach(function (f) { var a = DB.exactPl.get(f); if (!a) return;   // stare wpisy: narokъ, naměra (ż.), plěn-
+        for (var i = a.length - 1; i >= 0; i--) { var r = a[i]; if (r && r.wordClass === "noun" && typeof r.slo === "string" && /^(narok|naroc|naroč|naměr|plěn)/.test(r.slo) && !(r.gender === "masculine" && /^naměr/.test(r.slo) && r.prio > 4000)) a.splice(i, 1); } });
+      [["sadьno", "cel"], ["sadino", "cel"], ["sadьna", "celu"], ["sadina", "celu"], ["sadьnu", "celowi"], ["sadinu", "celowi"], ["sadьnomь", "celem"], ["sadinomi", "celem"], ["sadьně", "celu"], ["sadině", "celu"], ["sadьnъ", "celów"], ["sadьnomъ", "celom"], ["sadinomu", "celom"], ["sadьny", "celami"], ["sadiny", "celami"], ["sadьněhъ", "celach"], ["sadiněhu", "celach"], ["naměrъ", "zamiar"], ["naměre", "zamiar"], ["naměra", "zamiaru"], ["naměru", "zamiarowi"], ["naměromь", "zamiarem"], ["naměrě", "zamiarze"], ["naměri", "zamiary"], ["naměry", "zamiary"], ["naměromъ", "zamiarom"], ["naměrěhъ", "zamiarach"]].forEach(function (p) { DB.slo2pl.set(p[0], { pl: p[1], prio: 9999 }); }); } catch (e) {}
+    /* R216 */ try { [["zaměrъ", "zamiar"], ["zaměra", "zamiaru"], ["zaměru", "zamiarowi"], ["zaměromь", "zamiarem"], ["zaměrъmь", "zamiarem"], ["zaměrě", "zamiarze"], ["zaměre", "zamiarze"], ["zaměri", "zamiary"], ["zaměromъ", "zamiarom"], ["zaměry", "zamiary"], ["zaměrěhъ", "zamiarach"], ["naměrъ", "plan"], ["naměra", "planu"], ["naměru", "planowi"], ["naměromь", "planem"], ["naměrъmь", "planem"], ["naměrě", "planie"], ["naměre", "planie"], ["naměri", "plany"], ["naměromъ", "planom"], ["naměry", "plany"], ["naměrěhъ", "planach"]].forEach(function (p) { DB.slo2pl.set(p[0], { pl: p[1], prio: 9999 }); }); } catch (e) {}
+    /* R214 */ try { [["kъgda", "kiedy"], ["nikъgda", "nigdy"], ["kogoda", "kiedy"], ["nikogoda", "nigdy"]].forEach(function (p) { DB.slo2pl.set(p[0], { pl: p[1], prio: 9999 }); }); } catch (e) {}
     /* R199 */ try { var M199 = window.SLOVO_NORMA_MAPS; if (M199 && M199.form && M199.inv) { M199.form["kъgda"] = "koda"; M199.form["kugda"] = "koda"; M199.inv["koda"] = "kъgda"; M199.form["edinъ"] = "edin"; M199.form["nasъ"] = "nas"; M199.form["vasъ"] = "vas"; M199.inv["vedlus"] = "vedlъ"; M199.inv["otušedlus"] = "otъšedlъ"; M199.inv["uzirejlus"] = "uzьrělъ"; M199.inv["dvigolus"] = "dvigalъ"; } } catch (e) {}
     /* R199 */ try {   // końcowy jer w kilku hasłach bazy; cyrylickie „е / с" w zapisie → łacińskie
       var FX = { "jeden": ["edin", "edinъ"], "nas": ["nas", "nasъ"], "was": ["vas", "vasъ"], "sług": ["slug", "slugъ"] }, kf;
@@ -11055,6 +11202,7 @@ window.onload = function() {
       // R164/R165: slušati (r160_lex.py) — u z *au; rdzeń *ḱlew- ma ś- jak ślovos, ślava: słuch = ślaušus (pbsł. *ślaušás, Wikisłownik *sluxъ),
       // słuchać = ślaušatej, słyszeć = ślūšatej; jьgrati → igr-
     /* R207 */ T.unshift(["^\\u0000$", "", "^niki$", "nikito"]);
+    /* R214 */ T.unshift(["^nik([oa]g[oa]d[aā])$", "nejk$1", "^nejk([oa]g[oa]d[aā])$", "nik$1"]);
     /* R208 */ T.unshift(["^nikito$", "nejki", "^nejki$", "nikito"], ["^nikut[oa]$", "nejkus", "^nejk[uoa]s$", "nikuto"],
                          ["^ni(k[uū]s|k[oa]g[oa]|k[oa]mu|k[uūi]mi|k[oa]mi|kes[oa]|keg[oa]|kemu|k[oa]d[aā]|kude|j[aā]k[oa]|kij[a-zāēīōūšžč]*)?$", "nej$1", "^nej(k[uū]s|k[oa]g[oa]|k[oa]mu|k[uūi]mi|k[oa]mi|kes[oa]|keg[oa]|kemu|k[oa]d[aā]|kude|j[aā]k[oa]|kij[a-zāēīōūšžč]*)?$", "ni$1"]);
     /* R206 */ T.unshift(["^kito$", "ki", "^ki$", "kito"], ["^\\u0000$", "", "^k[ao]$", "kito"]);
@@ -12333,6 +12481,7 @@ window.onload = function() {
   var out = function (t) { if (window.SLOVO_BSL_FLAT || typeof t !== "string") return t; t = map(t, fw);
     /* R210 */ if (window.SLOVO_NO_MARKS) t = t.replace(/[āūēĀŪĒ]/g, function (c) { return { "ā": "a", "ū": "u", "ē": "e", "Ā": "A", "Ū": "U", "Ē": "E" }[c]; });   // kreski nad a, e, u zostają
     /* R198 */ if (!window.SLOVO_KEEP_MARKS) t = t.replace(/[ōīŌĪ]/g, function (c) { return { "ō": "o", "ī": "i", "Ō": "O", "Ī": "I" }[c]; });
+    /* R215 */ t = t.replace(/(^|[^\p{L}])((?:n[oa]|v?ū|arz|pa|iz|sun?|per|prei|prej|at|da|źo|u|ab|raz)?)(m)ej(?=r[\p{L}])/giu, function (_, a, pfx, m) { return a + pfx + m + "ē"; });
     /* R209 */ if (!window.SLOVO_KEEP_J) t = t.replace(/([aeoāēōAEO])j(?![aeiouāēīōūAEIOU])/g, "$1i").replace(/([AEO])J(?![aeiouAEIOU])/g, "$1I");
     return t; };
   /* R193 */ var ALD = /^(?:eldij[aā]|oldij[aā]|aldija|[ae]ld[iī]|aldj[aā])$/;
@@ -12393,6 +12542,7 @@ window.onload = function() {
     var low = [], res = [], cls = [], loc = [], soft = [];
     for (i = 0; i < n; i++) { low[i] = isW.test(tk[i]) ? tk[i].toLowerCase() : null; res[i] = null; cls[i] = "";
       /* R198 */ if (low[i] !== null && !window.SLOVO_KEEP_MARKS && low[i].indexOf("o") >= 0) low[i] = low[i].replace(/o/g, "ō");
+      /* R215 */ if (low[i] !== null && /^(?:n[oōaā]|v?ū|[aā]rz|p[aā]|iz|sun?|per|prei|prej|[aā]t|d[aā]|źō|źo|u|[aā]b|r[aā]z)?mēr/.test(low[i])) { try { if (!known(low[i])) low[i] = low[i].replace(/mēr/, "mejr"); } catch (z) {} }
       /* R209 */ if (low[i] !== null && !window.SLOVO_KEEP_J && /[aeoāēō]i(?![aeiouāēīōū])/.test(low[i])) { var j209 = low[i].replace(/([aeoāēō])i(?![aeiouāēīōū])/g, "$1j"), e209 = low[i].replace(/([aeoāēō])i(s|šu|mi)?$/, "$1j$2"), pick209 = j209;
         try { if (!known(j209)) { if (e209 !== j209 && known(e209)) pick209 = e209; else if (known(low[i])) pick209 = low[i]; } } catch (z) { pick209 = j209; }
         low[i] = pick209; } }
