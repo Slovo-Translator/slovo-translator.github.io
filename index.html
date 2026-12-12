@@ -72,6 +72,8 @@
         }
     </style>
 
+    </style>
+
     <style id="slovo-gt">
 /* Slovo — wygląd w stylu tłumacza Google (2026-10-22). Motywy: jasny / ciemny / automatyczny (domyślny, wg systemu). */
 :root {
@@ -127,7 +129,7 @@ svg.gt-i.s18 { width: 18px; height: 18px; }
 .gt-app { max-width: 1280px; margin: 0 auto; padding: 0 24px 32px; display: flex; flex-direction: column; min-height: 100vh; }
 
 /* ── górny pasek ── */
-.gt-top { display: flex; align-items: center; justify-content: space-between; height: 64px; gap: 12px; }
+.gt-top { display: flex; align-items: center; justify-content: space-between; height: 64px; gap: 12px; flex: none; }
 .gt-brand { display: flex; align-items: center; gap: 10px; font-size: 22px; color: var(--text-2); user-select: none; min-width: 0; }
 .gt-brand b { color: var(--text); font-weight: 600; letter-spacing: .2px; }
 .gt-logo { width: 34px; height: 34px; flex: none; }
@@ -154,7 +156,7 @@ svg.gt-i.s18 { width: 18px; height: 18px; }
 .gt-menu button.on .gt-check { visibility: visible; }
 
 /* ── tryby: Tekst / Obrazy / Dokumenty / Strony ── */
-.gt-modes { display: flex; gap: 8px; padding: 8px 0 18px; overflow-x: auto; scrollbar-width: none; }
+.gt-modes { display: flex; gap: 8px; padding: 8px 0 18px; overflow-x: auto; scrollbar-width: none; flex: none; }
 .gt-modes::-webkit-scrollbar { display: none; }
 .gt-mode { display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 14px 0 10px; border-radius: 8px; white-space: nowrap;
   border: 1px solid var(--border); background: transparent; color: var(--primary); font-weight: 500; transition: background-color .15s, border-color .15s; }
@@ -164,7 +166,7 @@ svg.gt-i.s18 { width: 18px; height: 18px; }
 
 /* ── karta ── */
 .gt-card { position: relative; }
-.gt-langbar { display: grid; grid-template-columns: minmax(0, 1fr) 56px minmax(0, 1fr); align-items: center; min-height: 48px; position: relative; }
+.gt-langbar { display: grid; grid-template-columns: minmax(0, 1fr) 56px minmax(0, 1fr); align-items: center; min-height: 48px; position: relative; flex: none; }
 .gt-langs { display: flex; align-items: center; min-width: 0; overflow: hidden; }
 .gt-chip { height: 48px; padding: 0 14px; border: 0; background: transparent; color: var(--text-2); font-weight: 500; white-space: nowrap;
   border-bottom: 2px solid transparent; border-radius: 0; flex: none; transition: color .15s, background-color .15s; }
@@ -215,15 +217,15 @@ svg.gt-i.s18 { width: 18px; height: 18px; }
 /* R84 */ .gt-panes #resultOutput { transition: opacity .12s; } .gt-panes #resultOutput.busy:not(:empty) { opacity: .5; }
 .slovo-net { font-size: 13px; line-height: 1.45; color: var(--text-2); margin-top: 14px; padding: 8px 12px; border: 1px solid var(--border); border-radius: 8px; white-space: normal; }
 textarea#userInput::placeholder { color: var(--text-3); opacity: 1; }
-.gt-clear { position: absolute; top: 12px; right: 10px; }
-.gt-bar { display: flex; align-items: center; gap: 2px; padding: 4px 8px 8px 12px; min-height: 52px; flex-wrap: wrap; }
+.gt-clear { position: absolute; top: 12px; right: 10px; z-index: 2; }
+.gt-bar { display: flex; align-items: center; gap: 2px; padding: 4px 8px 8px 12px; min-height: 52px; flex-wrap: wrap; flex: none; }
 .gt-count { margin-left: auto; font-size: 12px; color: var(--text-2); padding-right: 8px; font-variant-numeric: tabular-nums; }
 .gt-spacer { margin-left: auto; }
 .result-display .slovo-main { white-space: pre-wrap; }
 .result-display .slovo-sub { white-space: pre-wrap; font-size: .62em; line-height: 1.4; margin-top: .7em; color: var(--sub) !important; }
 .gt-out .slovo-sub::before { content: ""; display: block; width: 40px; border-top: 1px solid var(--border); margin-bottom: .5em; }
 
-#correctionSuggestionBox { margin: 0 24px 8px !important; border-color: var(--border) !important; background: var(--surface-2) !important; color: var(--text) !important; }
+#correctionSuggestionBox { margin: 0 24px 8px !important; border-color: var(--border) !important; background: var(--surface-2) !important; color: var(--text) !important; flex: none; }
 #correctionSuggestionBox button { background: transparent !important; color: var(--primary) !important; border-color: var(--border) !important; }
 
 /* pomoc „Jak czytać" */
@@ -232,12 +234,12 @@ textarea#userInput::placeholder { color: var(--text-3); opacity: 1; }
 .slovo-help ul { margin: 4px 0 8px 18px; padding: 0; }
 
 /* ── pod kartą: Historia / Zapisane ── */
-.gt-below { display: flex; justify-content: center; gap: 40px; padding: 28px 0 8px; }
+.gt-below { display: flex; justify-content: center; gap: 40px; padding: 28px 0 8px; flex: none; }
 .gt-round { display: flex; flex-direction: column; align-items: center; gap: 6px; border: 0; background: transparent; color: var(--text-2); font-size: 13px; font-weight: 500; padding: 0; }
 .gt-round-ic { width: 60px; height: 60px; border-radius: 50%; border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; color: var(--text-2);
   background: var(--surface); transition: background-color .15s; }
 .gt-round:hover .gt-round-ic { background: var(--hover); }
-.gt-status { display: flex; justify-content: space-between; gap: 12px; margin-top: auto; padding-top: 20px; font-size: 12px; color: var(--text-3); }
+.gt-status { display: flex; justify-content: space-between; gap: 12px; margin-top: auto; padding-top: 20px; font-size: 12px; color: var(--text-3); flex: none; }
 
 /* ── strefa „przeciągnij i upuść" (Obrazy / Dokumenty) ── */
 .gt-dropwrap { display: grid; grid-template-columns: 1fr 1fr; border: 1px solid var(--border); border-radius: 8px; min-height: 320px; overflow: hidden; background: var(--surface); }
@@ -281,7 +283,7 @@ textarea#userInput::placeholder { color: var(--text-3); opacity: 1; }
 
 /* obraz */
 .gt-imgwork { border: 1px solid var(--border); border-radius: 8px; overflow: hidden; background: var(--surface); }
-.gt-imgbar { display: flex; align-items: center; gap: 8px; padding: 8px 8px 8px 16px; border-bottom: 1px solid var(--border); flex-wrap: wrap; }
+.gt-imgbar { display: flex; align-items: center; gap: 8px; padding: 8px 8px 8px 16px; border-bottom: 1px solid var(--border); flex-wrap: wrap; flex: none; }
 .gt-imgbar .gt-filename { flex: 1 1 160px; min-width: 0; }
 .gt-seg { display: inline-flex; border: 1px solid var(--border-2); border-radius: 18px; overflow: hidden; }
 .gt-seg button { border: 0; background: transparent; padding: 0 14px; height: 32px; color: var(--text-2); font-weight: 500; }
@@ -342,35 +344,142 @@ textarea#userInput::placeholder { color: var(--text-3); opacity: 1; }
 .gt-dragcover { position: fixed; inset: 0; z-index: 150; background: color-mix(in srgb, var(--primary-soft) 82%, transparent); display: flex; align-items: center; justify-content: center;
   font-size: 22px; color: var(--primary-soft-text); pointer-events: none; }
 
+/* ── tablet i telefon (100% wysokości ekranu bez przewijania strony) ── */
+@media (max-width: 1024px) {
+  html, body {
+    height: 100vh;
+    height: 100dvh;
+    min-height: 0;
+    overflow: hidden;
+  }
+  .gt-app {
+    height: 100vh;
+    height: 100dvh;
+    min-height: 0;
+    padding: 0 16px env(safe-area-inset-bottom, 12px);
+    overflow: hidden;
+  }
+  .gt-top { height: 56px; }
+  .gt-modes { padding: 4px 0 12px; }
+
+  /* Karta i jej zawartość wypełniają całą dostępną wysokość */
+  .gt-card {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+  }
+  .gt-panes {
+    flex: 1 1 auto;
+    min-height: 0;
+  }
+  .gt-pane {
+    min-height: 0;
+    height: 100%;
+    overflow: hidden;
+  }
+  .gt-panes textarea#userInput,
+  .gt-panes #resultOutput {
+    flex: 1 1 auto;
+    min-height: 0 !important;
+    height: auto !important;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  /* Pozostałe widoki (Obrazy, Dokumenty, Strony) także dopasowane do ekranu */
+  .gt-dropwrap,
+  .gt-work,
+  .gt-imgwork,
+  .gt-web,
+  .gt-webwork {
+    flex: 1 1 auto;
+    min-height: 0;
+  }
+  .gt-work,
+  .gt-web {
+    overflow-y: auto;
+    padding: 20px 16px;
+  }
+  .gt-imgwork {
+    display: flex;
+    flex-direction: column;
+  }
+  .gt-imgstage {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: auto;
+  }
+  .gt-imgstage canvas {
+    max-height: 100%;
+    width: auto;
+  }
+  .gt-imgtext {
+    flex: 0 0 auto;
+    max-height: 36%;
+  }
+  .gt-imgtext > div {
+    max-height: none;
+  }
+  .gt-webwork {
+    display: flex;
+    flex-direction: column;
+  }
+  .gt-webframe {
+    flex: 1 1 auto;
+    height: auto;
+    min-height: 0;
+  }
+
+  /* Kompaktowa dolna nawigacja (Historia / Zapisane) */
+  .gt-below {
+    gap: 24px;
+    padding: 12px 0 4px;
+  }
+  .gt-round {
+    flex-direction: row;
+    gap: 8px;
+  }
+  .gt-round-ic {
+    width: 38px;
+    height: 38px;
+  }
+  .gt-status {
+    margin-top: 0;
+    padding-top: 6px;
+  }
+}
+
 /* ── telefon / wąski ekran ── */
 @media (max-width: 760px) {
-  .gt-app { padding: 0 0 16px; }
-  .gt-top { height: 56px; padding: 0 8px 0 14px; }
+  .gt-app { padding: 0 0 env(safe-area-inset-bottom, 8px); }
+  .gt-top { padding: 0 8px 0 14px; }
   .gt-brand { font-size: 19px; }
-  .gt-modes { padding: 4px 12px 12px; }
+  .gt-modes { padding: 4px 12px 10px; }
   .gt-card { padding: 0; }
   .gt-langbar { grid-template-columns: minmax(0, 1fr) 48px minmax(0, 1fr); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); background: var(--surface); }
   .gt-chips { display: none !important; }
   .gt-compact { display: inline-flex; }
   .gt-langpanel { position: fixed; top: 0; bottom: 0; left: 0; right: 0; max-height: none; border-radius: 0; z-index: 120; padding-top: 8px; }
   .gt-langgrid { column-width: auto; columns: 1; }
-  .gt-panes { grid-template-columns: 1fr; border-radius: 0; border-left: 0; border-right: 0; border-top: 0; }
+  .gt-panes { grid-template-columns: 1fr; grid-template-rows: minmax(0, 1fr) minmax(0, 1fr); border-radius: 0; border-left: 0; border-right: 0; border-top: 0; }
+  .gt-panes:has(.gt-out.empty) { grid-template-rows: minmax(0, 1fr); }
   .gt-out { border-left: 0; border-top: 1px solid var(--border); }
-  .gt-panes textarea#userInput, .gt-panes #resultOutput { font-size: 21px; padding: 14px 52px 6px 16px; min-height: 120px; }
+  .gt-panes textarea#userInput, .gt-panes #resultOutput { font-size: 21px; padding: 14px 52px 6px 16px; }
   .gt-panes #resultOutput { padding-right: 16px; }
   .gt-panes.small textarea#userInput, .gt-panes.small #resultOutput { font-size: 17px; }
-  .gt-pane { min-height: 0; }
   .gt-out.empty { display: none; }
   .gt-dropwrap { grid-template-columns: 1fr; border-radius: 0; border-left: 0; border-right: 0; }
-  .gt-drop { border-right: 0; border-bottom: 1px solid var(--border); padding: 20px; }
-  .gt-cloud, .gt-cloud svg { width: 110px; height: 76px; }
+  .gt-drop { border-right: 0; border-bottom: 1px solid var(--border); padding: 16px; }
+  .gt-drop-side { padding: 16px; }
+  .gt-cloud, .gt-cloud svg { width: 96px; height: 66px; }
   .gt-work, .gt-imgwork, .gt-web, .gt-webwork { border-radius: 0; border-left: 0; border-right: 0; }
   .gt-imgtext { grid-template-columns: 1fr; }
   .gt-imgtext > div + div { border-left: 0; border-top: 1px solid var(--border); }
-  .gt-below { gap: 28px; padding-top: 22px; }
-  .gt-status { padding: 16px 16px 0; }
+  .gt-below { gap: 20px; padding: 10px 12px 2px; }
+  .gt-status { padding: 6px 16px 0; }
   .gt-sheet { width: 100%; border-left: 0; }
-  .gt-webframe { height: 70vh; }
   .slovo-help { left: 12px; right: 12px; width: auto; }
 }
 
@@ -380,6 +489,8 @@ textarea#userInput::placeholder { color: var(--text-3); opacity: 1; }
     .result-display .slovo-sub { white-space: pre-wrap; font-size: 0.66em; line-height: 1.35; margin-top: 0.6em;
         color: #6b7076 !important; }
 </style>
+
+
 </head>
 <body>
 <div class="gt-app" id="gtApp">
